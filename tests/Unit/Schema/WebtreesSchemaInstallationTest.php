@@ -96,6 +96,12 @@ class WebtreesSchemaInstallationTest extends TestCase
         self::assertFalse(DB::introspect()->hasTable(name: 'media_mapping'));
         self::assertSame((string) Webtrees::SCHEMA_VERSION, Site::getPreference('WT_SCHEMA_VERSION'));
         self::assertFalse($webtrees_schema->updateSchema());
+
+        // A new installation is seeded without the setup wizard, so that
+        // command-line installs have the default tree, user and privacy rows.
+        self::assertSame('DEFAULT_TREE', DB::query()->from('gedcom')->whereEqual('gedcom_id', -1)->value('gedcom_name'));
+        self::assertSame('DEFAULT_USER', DB::query()->from('user')->whereEqual('user_id', -1)->value('user_name'));
+        self::assertSame(5, DB::query()->from('default_resn')->whereEqual('gedcom_id', -1)->count());
     }
 
     public function testSeedDatabaseRestoresDefaultTreeWithoutDuplicatingIt(): void

@@ -269,6 +269,11 @@ class WebtreesSchema
             case 0:
                 // No upgrade needed - go straight to the latest version
                 DB::migrate(target: $this->latestVersion(), mode: $strict, execute: true);
+                // A new database also needs the default user, tree and privacy rows.
+                // The setup wizard seeds them too, but a command-line install
+                // (config-ini, then the first request) only arrives here.
+                // Seed before recording the version, so that a failure is retried.
+                $this->seedDatabase();
                 $this->setVersion(Webtrees::SCHEMA_VERSION);
                 break;
 
